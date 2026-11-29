@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Message Sent — FormFlow Plus</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="container">
+    <section class="card" aria-labelledby="success-heading">
+      <p class="eyebrow">Submission #<%= submission.id %></p>
+      <h1 id="success-heading">Message Received!</h1>
+      <p class="subtitle">
+        Your submission was validated and stored temporarily on the server.
+      </p>
+
+      <div class="success-banner" role="status" aria-live="polite">
+        ✓ Stored successfully in this session.
+      </div>
+
+      <dl class="submission-details">
+        <div class="detail-row">
+          <dt>Name</dt>
+          <dd><%= submission.name %></dd>
+        </div>
+        <div class="detail-row">
+          <dt>Email</dt>
+          <dd><%= submission.email %></dd>
+        </div>
+        <div class="detail-row">
+          <dt>Message</dt>
+          <dd class="message-preview"><%= submission.message %></dd>
+        </div>
+        <div class="detail-row">
+          <dt>Submitted at</dt>
+          <dd><%= submission.submittedAt %></dd>
+        </div>
+      </dl>
+
+      <div class="notice" role="note">
+        <strong>⚠️ Temporary storage:</strong> Submissions are held in a
+        server-side in-memory array and are <em>lost when the server
+        restarts</em>. No database or persistent storage is used. This is
+        intentional for a beginner task demonstration.
+      </div>
+
+      <div class="action-row">
+        <a href="/contact" class="btn">Send Another Message</a>
+        <a href="/" class="btn btn-secondary">Back to Task 1</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+

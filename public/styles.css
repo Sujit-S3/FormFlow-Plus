@@ -10,6 +10,12 @@
   --error-bg: #fef2f2;
   --error-border: #fca5a5;
   --error-text: #991b1b;
+  --success-bg: #f0fdf4;
+  --success-border: #86efac;
+  --success-text: #15803d;
+  --notice-bg: #fffbeb;
+  --notice-border: #fcd34d;
+  --notice-text: #92400e;
 }
 
 *,
@@ -91,7 +97,9 @@ label {
   font-weight: 600;
 }
 
-input[type="text"] {
+input[type="text"],
+input[type="email"],
+textarea {
   width: 100%;
   min-height: 44px;
   padding: 0.625rem 0.875rem;
@@ -104,13 +112,17 @@ input[type="text"] {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-input[type="text"]:focus-visible {
+input[type="text"]:focus-visible,
+input[type="email"]:focus-visible,
+textarea:focus-visible {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-input[type="text"][aria-invalid="true"] {
+input[type="text"][aria-invalid="true"],
+input[type="email"][aria-invalid="true"],
+textarea[aria-invalid="true"] {
   border-color: var(--error-text);
 }
 
@@ -158,6 +170,158 @@ code {
   border-radius: 4px;
 }
 
+/* ---- Task 1: wider container for contact form ---- */
+.container--wide {
+  max-width: 560px;
+}
+
+/* ---- Task 2: textarea height ---- */
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* ---- Task 2: per-field inline error ---- */
+.field-error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--error-text);
+  font-weight: 500;
+}
+
+/* ---- Task 2: error list inside the banner ---- */
+.error-list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+/* ---- Task 2: character counter row ---- */
+.hint-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.char-counter {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ---- Task 2: success banner ---- */
+.success-banner {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
+  font-weight: 500;
+}
+
+/* ---- Task 2: submission detail list ---- */
+.submission-details {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-row dt {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.875rem;
+  padding-top: 0.1rem;
+}
+
+.detail-row dd {
+  margin: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.message-preview {
+  white-space: pre-wrap;
+}
+
+/* ---- Task 2: in-memory warning notice ---- */
+.notice {
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background-color: var(--notice-bg);
+  border: 1px solid var(--notice-border);
+  color: var(--notice-text);
+  font-size: 0.9rem;
+}
+
+/* ---- Task 2: action row (two buttons side by side) ---- */
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.action-row .btn {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.back-link a:focus-visible,
+.task-nav a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ---- Task 2: back link at bottom of form ---- */
+.back-link {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.back-link a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* ---- Task 2: nav pill on index page ---- */
+.task-nav {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.task-nav a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ---- contact form layout ---- */
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
 @media (max-width: 480px) {
   .card {
     padding: 1.5rem 1.25rem;
@@ -165,6 +329,10 @@ code {
 
   h1 {
     font-size: 1.5rem;
+  }
+
+  .detail-row {
+    grid-template-columns: 1fr;
   }
 }
 

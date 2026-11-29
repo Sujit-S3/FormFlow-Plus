@@ -11,61 +11,149 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// ---------------------------------------------------------------------------
+// In-memory submission store (Task 2).
+// ⚠️  Submissions are lost when the server restarts — no database is used.
+// ---------------------------------------------------------------------------
+const submissions = [];
+
+// ---------------------------------------------------------------------------
+// Validation helpers
+// ---------------------------------------------------------------------------
+
 /**
  * Trim and validate a submitted name on the server.
+ * Used by both Task 1 (/greet, maxLength 50) and Task 2 (/contact, maxLength 100).
  * @param {unknown} rawName
+ * @param {number} [maxLength=100]
  * @returns {{ value: string, error: string | null }}
  */
-function validateName(rawName) {
+function validateName(rawName, maxLength = 100) {
   const value = typeof rawName === 'string' ? rawName.trim() : '';
 
   if (!value) {
-    return {
-      value: '',
-      error: 'Please enter your name before submitting.'
-    };
+    return { value: '', error: 'Please enter your name.' };
   }
-
-  if (value.length > 50) {
-    return {
-      value,
-      error: 'Please enter a name with 50 characters or fewer.'
-    };
+  if (value.length > maxLength) {
+    return { value, error: `Name must be ${maxLength} characters or fewer.` };
   }
-
   if (!/\p{L}/u.test(value)) {
-    return {
-      value,
-      error: 'Please enter a valid name that includes at least one letter.'
-    };
+    return { value, error: 'Name must include at least one letter.' };
   }
 
   return { value, error: null };
 }
 
+/**
+ * Trim and validate an email address.
+ * Uses a practical RFC 5321-compatible pattern.
+ * @param {unknown} rawEmail
+ * @returns {{ value: string, error: string | null }}
+ */
+function validateEmail(rawEmail) {
+  const value = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+
+  if (!value) {
+    return { value: '', error: 'Please enter your email address.' };
+  }
+  if (value.length > 254) {
+    return { value, error: 'Email address must be 254 characters or fewer.' };
+  }
+  // Practical email pattern: local@domain.tld
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    return { value, error: 'Please enter a valid email address (e.g., ada@example.com).' };
+  }
+
+  return { value, error: null };
+}
+
+/**
+ * Trim and validate a message body.
+ * @param {unknown} rawMessage
+ * @returns {{ value: string, error: string | null }}
+ */
+function validateMessage(rawMessage) {
+  const value = typeof rawMessage === 'string' ? rawMessage.trim() : '';
+
+  if (!value) {
+    return { value: '', error: 'Please enter a message.' };
+  }
+  if (value.length < 10) {
+    return { value, error: 'Message must be at least 10 characters.' };
+  }
+  if (value.length > 1000) {
+    return { value, error: 'Message must be 1000 characters or fewer.' };
+  }
+
+  return { value, error: null };
+}
+
+// ---------------------------------------------------------------------------
+// Task 1 routes — preserved and unchanged
+// ---------------------------------------------------------------------------
+
 app.get('/', (req, res) => {
-  res.render('index', {
-    name: '',
-    error: null
-  });
+  res.render('index', { name: '', error: null });
 });
 
 app.post('/greet', (req, res) => {
-  const { value, error } = validateName(req.body.name);
+  const { value, error } = validateName(req.body.name, 50);
 
   if (error) {
-    return res.status(400).render('index', {
-      name: value,
-      error
-    });
+    return res.status(400).render('index', { name: value, error });
   }
 
-  return res.render('greeting', {
-    name: value
+  return res.render('greeting', { name: value });
+});
+
+// ---------------------------------------------------------------------------
+// Task 2 routes — Contact form with server-side validation and in-memory store
+// ---------------------------------------------------------------------------
+
+app.get('/contact', (req, res) => {
+  res.render('contact', {
+    fields: { name: '', email: '', message: '' },
+    errors: {}
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`FormFlow server running at http://localhost:${PORT}`);
+app.post('/contact', (req, res) => {
+  const nameResult    = validateName(req.body.name);
+  const emailResult   = validateEmail(req.body.email);
+  const messageResult = validateMessage(req.body.message);
+
+  const errors = {};
+  if (nameResult.error)    errors.name    = nameResult.error;
+  if (emailResult.error)   errors.email   = emailResult.error;
+  if (messageResult.error) errors.message = messageResult.error;
+
+  const fields = {
+    name:    nameResult.value,
+    email:   emailResult.value,
+    message: messageResult.value
+  };
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).render('contact', { fields, errors });
+  }
+
+  // Store validated, normalised data in memory.
+  const submission = {
+    id:        submissions.length + 1,
+    name:      nameResult.value,
+    email:     emailResult.value,
+    message:   messageResult.value,
+    submittedAt: new Date().toISOString()
+  };
+  submissions.push(submission);
+
+  return res.render('contact-success', { submission });
 });
 
+// ---------------------------------------------------------------------------
+// Start server
+// ---------------------------------------------------------------------------
+
+app.listen(PORT, () => {
+  console.log(`FormFlow Plus server running at http://localhost:${PORT}`);
+});

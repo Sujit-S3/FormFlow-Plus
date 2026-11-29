@@ -1,12 +1,12 @@
 {
-  "name": "formflow",
+  "name": "formflow-plus",
   "version": "1.0.0",
-  "description": "HTML Structure and Basic Server Interaction with Express and EJS",
+  "description": "FormFlow Plus — Cognifyz Technologies Full Stack Development Internship project. Demonstrates HTML forms, server-side rendering, client-side validation, and in-memory submission storage using Node.js, Express, and EJS.",
   "main": "app.js",
   "scripts": {
     "start": "node app.js"
   },
-  "keywords": [],
+  "keywords": ["express", "ejs", "forms", "validation", "cognifyz"],
   "author": "",
   "license": "ISC",
   "type": "commonjs",

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us — FormFlow Plus</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="container">
+    <section class="card" aria-labelledby="page-title">
+      <p class="eyebrow">Task 2 — Contact Form</p>
+      <h1 id="page-title">Contact Us</h1>
+      <p class="subtitle">Fill in the form below. All fields are required.</p>
+
+      <%
+        const hasErrors = Object.keys(errors).length > 0;
+      %>
+
+      <% if (hasErrors) { %>
+        <div id="form-errors" class="error-banner" role="alert" aria-live="assertive">
+          <strong>Please fix the following errors before submitting:</strong>
+          <ul class="error-list">
+            <% if (errors.name)    { %><li><%= errors.name %></li><% } %>
+            <% if (errors.email)   { %><li><%= errors.email %></li><% } %>
+            <% if (errors.message) { %><li><%= errors.message %></li><% } %>
+          </ul>
+        </div>
+      <% } %>
+
+      <form
+        id="contact-form"
+        action="/contact"
+        method="POST"
+        class="contact-form"
+        novalidate
+      >
+        <!-- Name field -->
+        <div class="form-group">
+          <label for="name">Full name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            value="<%= fields.name %>"
+            autocomplete="name"
+            maxlength="100"
+            required
+            aria-required="true"
+            aria-invalid="<%= errors.name ? 'true' : 'false' %>"
+            aria-describedby="<%= errors.name ? 'name-error name-hint' : 'name-hint' %>"
+            placeholder="e.g., Ada Lovelace"
+          >
+          <% if (errors.name) { %>
+            <p id="name-error" class="field-error" role="alert"><%= errors.name %></p>
+          <% } %>
+          <p id="name-hint" class="hint">Up to 100 characters, must include at least one letter.</p>
+        </div>
+
+        <!-- Email field -->
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value="<%= fields.email %>"
+            autocomplete="email"
+            maxlength="254"
+            required
+            aria-required="true"
+            aria-invalid="<%= errors.email ? 'true' : 'false' %>"
+            aria-describedby="<%= errors.email ? 'email-error email-hint' : 'email-hint' %>"
+            placeholder="e.g., ada@example.com"
+          >
+          <% if (errors.email) { %>
+            <p id="email-error" class="field-error" role="alert"><%= errors.email %></p>
+          <% } %>
+          <p id="email-hint" class="hint">Must be a valid email address.</p>
+        </div>
+
+        <!-- Message field -->
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea
+            id="message"
+            name="message"
+            rows="5"
+            maxlength="1000"
+            required
+            aria-required="true"
+            aria-invalid="<%= errors.message ? 'true' : 'false' %>"
+            aria-describedby="<%= errors.message ? 'message-error message-hint' : 'message-hint' %>"
+            placeholder="Write your message here (10–1000 characters)…"
+          ><%= fields.message %></textarea>
+          <% if (errors.message) { %>
+            <p id="message-error" class="field-error" role="alert"><%= errors.message %></p>
+          <% } %>
+          <div class="hint-row">
+            <p id="message-hint" class="hint">Between 10 and 1000 characters.</p>
+            <p class="char-counter hint" id="char-count" aria-live="polite" aria-atomic="true">
+              <span id="char-num">0</span>/1000
+            </p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="submit-btn">Send Message</button>
+
+        <p class="back-link">
+          <a href="/">← Back to Task 1 form</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       Inline client-side validation (Task 2 requirement).
+       This runs only in the browser and is for usability — the server
+       independently re-validates all input before storing anything.
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var form       = document.getElementById('contact-form');
+      var nameInput  = document.getElementById('name');
+      var emailInput = document.getElementById('email');
+      var msgInput   = document.getElementById('message');
+      var charNum    = document.getElementById('char-num');
+
+      // --- Live character counter for the message textarea ---
+      function updateCounter() {
+        var len = msgInput.value.length;
+        charNum.textContent = len;
+        charNum.style.color = len > 1000 ? '#991b1b' : '';
+      }
+      msgInput.addEventListener('input', updateCounter);
+      updateCounter(); // initialise on page load
+
+      // --- Field validators (mirror server rules) ---
+      function getNameError(val) {
+        var v = val.trim();
+        if (!v) return 'Please enter your name.';
+        if (v.length > 100) return 'Name must be 100 characters or fewer.';
+        if (!/\p{L}/u.test(v)) return 'Name must include at least one letter.';
+        return '';
+      }
+
+      function getEmailError(val) {
+        var v = val.trim();
+        if (!v) return 'Please enter your email address.';
+        if (v.length > 254) return 'Email address must be 254 characters or fewer.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Please enter a valid email address (e.g., ada@example.com).';
+        return '';
+      }
+
+      function getMessageError(val) {
+        var v = val.trim();
+        if (!v) return 'Please enter a message.';
+        if (v.length < 10) return 'Message must be at least 10 characters.';
+        if (v.length > 1000) return 'Message must be 1000 characters or fewer.';
+        return '';
+      }
+
+      // --- Show / clear an inline error for one field ---
+      function showFieldError(inputEl, errorId, hintId, errorMsg) {
+        var existing = document.getElementById(errorId);
+
+        if (errorMsg) {
+          inputEl.setAttribute('aria-invalid', 'true');
+          inputEl.setAttribute('aria-describedby', errorId + ' ' + hintId);
+
+          if (!existing) {
+            var p = document.createElement('p');
+            p.id        = errorId;
+            p.className = 'field-error';
+            p.setAttribute('role', 'alert');
+            // Insert immediately after the input / textarea
+            inputEl.parentNode.insertBefore(p, inputEl.nextSibling);
+            existing = p;
+          }
+          existing.textContent = errorMsg;
+        } else {
+          inputEl.setAttribute('aria-invalid', 'false');
+          inputEl.setAttribute('aria-describedby', hintId);
+          if (existing) existing.remove();
+        }
+      }
+
+      // --- Blur-time validation (validate a single field when focus leaves) ---
+      nameInput.addEventListener('blur', function () {
+        showFieldError(nameInput,  'name-error',    'name-hint',    getNameError(nameInput.value));
+      });
+      emailInput.addEventListener('blur', function () {
+        showFieldError(emailInput, 'email-error',   'email-hint',   getEmailError(emailInput.value));
+      });
+      msgInput.addEventListener('blur', function () {
+        showFieldError(msgInput,   'message-error', 'message-hint', getMessageError(msgInput.value));
+      });
+
+      // --- Clear inline error as soon as a previously invalid field becomes valid ---
+      nameInput.addEventListener('input', function () {
+        if (nameInput.getAttribute('aria-invalid') === 'true') {
+          var err = getNameError(nameInput.value);
+          if (!err) showFieldError(nameInput, 'name-error', 'name-hint', '');
+        }
+      });
+      emailInput.addEventListener('input', function () {
+        if (emailInput.getAttribute('aria-invalid') === 'true') {
+          var err = getEmailError(emailInput.value);
+          if (!err) showFieldError(emailInput, 'email-error', 'email-hint', '');
+        }
+      });
+      msgInput.addEventListener('input', function () {
+        if (msgInput.getAttribute('aria-invalid') === 'true') {
+          var err = getMessageError(msgInput.value);
+          if (!err) showFieldError(msgInput, 'message-error', 'message-hint', '');
+        }
+      });
+
+      // --- Submit-time validation (validate ALL fields before the form posts) ---
+      form.addEventListener('submit', function (event) {
+        var nameErr  = getNameError(nameInput.value);
+        var emailErr = getEmailError(emailInput.value);
+        var msgErr   = getMessageError(msgInput.value);
+
+        showFieldError(nameInput,  'name-error',    'name-hint',    nameErr);
+        showFieldError(emailInput, 'email-error',   'email-hint',   emailErr);
+        showFieldError(msgInput,   'message-error', 'message-hint', msgErr);
+
+        if (nameErr || emailErr || msgErr) {
+          event.preventDefault(); // block the POST
+
+          // Move focus to the first field with an error so keyboard/SR users are informed
+          if (nameErr)       nameInput.focus();
+          else if (emailErr) emailInput.focus();
+          else               msgInput.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+

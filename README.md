@@ -1,57 +1,123 @@
-# FormFlow — Task 1: HTML Structure and Basic Server Interaction
+# FormFlow Plus — Cognifyz Technologies Full Stack Development Internship
 
-A beginner-friendly Node.js, Express, and EJS web application demonstrating accessible HTML forms, URL-encoded form submission, server-side validation, and safe server-side rendering.
+A beginner-friendly Node.js / Express / EJS web application built incrementally
+across the Cognifyz internship levels.
+
+> **Canonical project folder:** `c:\Users\sssuj\Desktop\FormFlow Plus`
+
+---
 
 ## Project Structure
 
 ```text
-FormFlow/
-├── app.js             # Express server, middleware, and GET/POST routes
-├── package.json       # Project metadata, scripts, and dependencies
-├── README.md          # Setup instructions and request flow overview
+FormFlow Plus/
+├── app.js                    # Express server, middleware, validators, and routes
+├── package.json              # Project metadata, start script, and dependencies
+├── README.md                 # This file
+├── .gitignore
+├── levels/
+│   └── level-1-beginner.md  # Task 1 & Task 2 implementation notes
 ├── public/
-│   └── styles.css     # Responsive, accessible CSS styling
+│   └── styles.css            # Responsive, accessible CSS
 └── views/
-    ├── index.ejs      # Name input form and inline validation error display
-    └── greeting.ejs   # Server-rendered personalized greeting page
+    ├── index.ejs             # Task 1 — Name form with server-rendered error
+    ├── greeting.ejs          # Task 1 — Personalised server-rendered greeting
+    ├── contact.ejs           # Task 2 — Contact form (name + email + message)
+    └── contact-success.ejs   # Task 2 — Success page with submission details
 ```
+
+---
 
 ## Setup and Running
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm start
+```
 
-2. Start the server:
-   ```bash
-   npm start
-   ```
-   (Or run `node app.js` directly.)
+Or run directly:
 
-3. Open the app in your browser:
-   ```text
-   http://localhost:3000
-   ```
+```bash
+node app.js
+```
 
-## Usage
+Then open the app in your browser:
 
-- **Valid submission:** Enter a name (for example, `Ada Lovelace`) and click **Greet Me** to view the personalized server-rendered greeting.
-- **Empty or invalid submission:** Submit an empty field, whitespace, or a value without any letters (such as `12345`) to see the server-side validation error while keeping the form available to try again.
+```
+http://localhost:3000
+```
 
-## How the GET, POST, and EJS Flow Works
+---
 
-1. **`GET /` (Render the Form):**
-   - When you visit `http://localhost:3000/`, Express handles the `GET /` route in `app.js` and calls `res.render('index', { name: '', error: null })`.
-   - EJS compiles `views/index.ejs` into HTML on the server and sends it to the browser, along with the stylesheet at `/styles.css` served from `public/`.
+## Task 1 — HTML Structure and Basic Server Interaction
 
-2. **`POST /greet` (Submit and Validate):**
-   - Submitting the `<form action="/greet" method="POST">` sends the form field as `application/x-www-form-urlencoded` data in the HTTP request body.
-   - `express.urlencoded({ extended: false })` parses the body into `req.body.name`.
-   - The server trims whitespace and validates the input in `validateName()`:
-     - **Invalid input:** Express responds with status `400` and re-renders `views/index.ejs` with an error message and the submitted value so the user can correct it.
-     - **Valid input:** Express renders `views/greeting.ejs` with the trimmed `name`.
+**Routes:** `GET /` and `POST /greet`
 
-3. **Safe EJS Rendering:**
-   - User-provided values are output using EJS's escaped tag `<%= ... %>` (never `<%- ... %>`), so HTML special characters like `<` and `>` are automatically escaped and cannot execute as raw HTML or scripts.
+- Visit `http://localhost:3000/` to see a simple name form.
+- Enter a name and click **Greet Me** to receive a server-rendered greeting.
+- Empty, whitespace-only, digit-only, or over-50-character values produce a
+  server-validated error response (HTTP 400) with the form preserved.
 
+### How it works
+
+1. `GET /` renders `views/index.ejs` with `{ name: '', error: null }`.
+2. `POST /greet` parses `application/x-www-form-urlencoded` input via
+   `express.urlencoded()`, runs `validateName()` on the server, and either
+   re-renders the form with an error (HTTP 400) or renders `greeting.ejs`.
+3. All user-provided values are output with EJS's escaped `<%= ... %>` tag —
+   never the raw `<%- ... %>` tag — preventing XSS.
+
+---
+
+## Task 2 — Inline Styles, Basic Interaction, and Server-Side Validation
+
+**Routes:** `GET /contact` and `POST /contact`
+
+- Visit `http://localhost:3000/contact` to see the full contact form.
+- Fields: **Full name**, **Email address**, **Message**.
+- Client-side JavaScript validates each field on blur and again on submit,
+  preventing the POST when any field is invalid and moving focus to the first
+  error.
+- The server independently re-validates all three fields regardless of what the
+  client sent.
+- On a fully valid submission the data is stored in a **server-side in-memory
+  array** (`submissions` in `app.js`) and the success page renders the stored
+  details safely via EJS escaped output.
+
+> ⚠️ **Temporary storage:** The in-memory array is reset every time the server
+> restarts. No database, file, or external service is used — this is
+> intentional for the beginner task demonstration.
+
+### Validation rules
+
+| Field   | Client-side (JS)                              | Server-side (Node)                            |
+|---------|-----------------------------------------------|-----------------------------------------------|
+| Name    | Required; ≤ 100 chars; at least one letter    | Same — trims whitespace, checks `\p{L}` regex |
+| Email   | Required; ≤ 254 chars; must match `local@domain.tld` | Same — lowercases after trim           |
+| Message | Required; 10–1000 chars                       | Same — trims whitespace                       |
+
+---
+
+## How the Request Flow Works (Both Tasks)
+
+```
+Browser                         Express (app.js)              EJS templates
+  │                                     │                           │
+  │── GET /  ───────────────────────────▶ render('index', …) ──────▶ index.ejs
+  │◀─────────────────────────── HTML ───│                           │
+  │                                     │                           │
+  │── POST /greet (name=Ada) ───────────▶ validateName()            │
+  │                              valid ──▶ render('greeting', …) ───▶ greeting.ejs
+  │◀────────────────── HTML (200) ──────│                           │
+  │                                     │                           │
+  │── GET /contact ─────────────────────▶ render('contact', …) ────▶ contact.ejs
+  │◀─────────────────────────── HTML ───│                           │
+  │                                     │                           │
+  │── POST /contact (name+email+msg) ───▶ validate all 3 fields     │
+  │                              valid ──▶ submissions.push(…)      │
+  │                                    ──▶ render('contact-success') ▶ contact-success.ejs
+  │◀────────────────── HTML (200) ──────│                           │
+```
+
+Safe rendering: every user-provided value uses `<%= field %>` (HTML-escaped).
+Never `<%- field %>`.
