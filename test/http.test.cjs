@@ -38,6 +38,7 @@ test('only educational root is indexable and sitemap is canonical', async () => 
   assert.equal(home.headers.get('x-robots-tag'), null);
   const html = await home.text();
   assert.match(html, /Express Form Coursework/);
+  assert.ok(html.includes('<meta name="google-site-verification" content="SkQyAnEL6P8kU1DHpB4HxP-iAQvbvjJ3ussZPil-4OI" />'));
   assert.ok(html.includes('<link rel="canonical" href="https://formflow-plus.onrender.com/">'));
   const robots = await fetch(url+'/robots.txt');
   assert.equal(robots.status, 200);
@@ -49,11 +50,14 @@ test('only educational root is indexable and sitemap is canonical', async () => 
   const xml = await sitemap.text();
   assert.ok(xml.includes('<loc>https://formflow-plus.onrender.com/</loc>'));
   assert.equal((xml.match(/<loc>/g)||[]).length, 1);
-  assert.match((await fetch(url+'/?test=1')).headers.get('x-robots-tag'), /noindex/);
+  const variant = await fetch(url+'/?test=1');
+  assert.match(variant.headers.get('x-robots-tag'), /noindex/);
+  assert.doesNotMatch(await variant.text(), /google-site-verification/);
   for (const data of [{name:'Fictional Example'}, {name:''}]) {
     const response = await post('/greet',data);
     assert.match(response.headers.get('x-robots-tag'), /noindex/);
     assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.doesNotMatch(await response.text(), /google-site-verification/);
   }
 });
 
