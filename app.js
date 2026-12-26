@@ -9,6 +9,25 @@ app.set('views', path.join(__dirname, 'views'));
 
 // Parse URL-encoded form submissions and serve static CSS/assets.
 app.disable('x-powered-by');
+// Only the unsubmitted educational landing is eligible for indexing.
+// Do not allow the crawler or shared caches to retain submitted form data.
+const PUBLIC_ORIGIN = 'https://formflow-plus.onrender.com';
+app.use((req, res, next) => {
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || req.originalUrl !== '/') {
+    if (!['/robots.txt', '/sitemap.xml', '/styles.css'].includes(req.path)) {
+      res.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') res.set('Cache-Control', 'no-store');
+  next();
+});
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send('User-agent: *\nAllow: /\nSitemap: ' + PUBLIC_ORIGIN + '/sitemap.xml\n');
+});
+app.get('/sitemap.xml', (req, res) => {
+  res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + PUBLIC_ORIGIN + '/</loc></url></urlset>');
+});
+
 app.use(express.urlencoded({ extended: false, limit: '16kb', parameterLimit: 10 }));
 app.use(express.static(path.join(__dirname, 'public')));
 
