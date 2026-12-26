@@ -4,9 +4,16 @@
   "description": "FormFlow Plus — Cognifyz Technologies Full Stack Development Internship project. Demonstrates HTML forms, server-side rendering, client-side validation, and in-memory submission storage using Node.js, Express, and EJS.",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js"
+    "start": "node app.js",
+    "test": "node --test"
   },
-  "keywords": ["express", "ejs", "forms", "validation", "cognifyz"],
+  "keywords": [
+    "express",
+    "ejs",
+    "forms",
+    "validation",
+    "cognifyz"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
