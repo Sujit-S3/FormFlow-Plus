@@ -8,7 +8,8 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 // Parse URL-encoded form submissions and serve static CSS/assets.
-app.use(express.urlencoded({ extended: false }));
+app.disable('x-powered-by');
+app.use(express.urlencoded({ extended: false, limit: '16kb', parameterLimit: 10 }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------------------------------------------------------------------------
@@ -16,6 +17,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ⚠️  Submissions are lost when the server restarts — no database is used.
 // ---------------------------------------------------------------------------
 const submissions = [];
+const MAX_SUBMISSIONS = 100;
+let nextSubmissionId = 1;
 
 // ---------------------------------------------------------------------------
 // Validation helpers
@@ -97,7 +100,7 @@ app.get('/', (req, res) => {
 });
 
 app.post('/greet', (req, res) => {
-  const { value, error } = validateName(req.body.name, 50);
+  const { value, error } = validateName(req.body?.name, 50);
 
   if (error) {
     return res.status(400).render('index', { name: value, error });
@@ -118,9 +121,9 @@ app.get('/contact', (req, res) => {
 });
 
 app.post('/contact', (req, res) => {
-  const nameResult    = validateName(req.body.name);
-  const emailResult   = validateEmail(req.body.email);
-  const messageResult = validateMessage(req.body.message);
+  const nameResult    = validateName(req.body?.name);
+  const emailResult   = validateEmail(req.body?.email);
+  const messageResult = validateMessage(req.body?.message);
 
   const errors = {};
   if (nameResult.error)    errors.name    = nameResult.error;
@@ -139,13 +142,14 @@ app.post('/contact', (req, res) => {
 
   // Store validated, normalised data in memory.
   const submission = {
-    id:        submissions.length + 1,
+    id:        nextSubmissionId++,
     name:      nameResult.value,
     email:     emailResult.value,
     message:   messageResult.value,
     submittedAt: new Date().toISOString()
   };
   submissions.push(submission);
+  if (submissions.length > MAX_SUBMISSIONS) submissions.shift();
 
   return res.render('contact-success', { submission });
 });
@@ -154,6 +158,8 @@ app.post('/contact', (req, res) => {
 // Start server
 // ---------------------------------------------------------------------------
 
-app.listen(PORT, () => {
+if (require.main === module) app.listen(PORT, () => {
   console.log(`FormFlow Plus server running at http://localhost:${PORT}`);
 });
+
+module.exports = app;

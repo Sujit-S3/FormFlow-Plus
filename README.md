@@ -84,7 +84,7 @@ http://localhost:3000
   array** (`submissions` in `app.js`) and the success page renders the stored
   details safely via EJS escaped output.
 
-> ⚠️ **Temporary storage:** The in-memory array is reset every time the server
+> ⚠️ **Temporary storage:** Use fictional test details only. The in-memory array retains at most 100 recent submissions and is reset every time the server
 > restarts. No database, file, or external service is used — this is
 > intentional for the beginner task demonstration.
 
