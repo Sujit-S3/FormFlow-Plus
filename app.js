@@ -13,6 +13,7 @@ app.disable('x-powered-by');
 // Do not allow the crawler or shared caches to retain submitted form data.
 const PUBLIC_ORIGIN = 'https://formflow-plus.onrender.com';
 app.use((req, res, next) => {
+  res.locals.verifyPublicLanding = ['GET', 'HEAD'].includes(req.method) && req.originalUrl === '/';
   if ((req.method !== 'GET' && req.method !== 'HEAD') || req.originalUrl !== '/') {
     if (!['/robots.txt', '/sitemap.xml', '/styles.css'].includes(req.path)) {
       res.set('X-Robots-Tag', 'noindex, nofollow');
