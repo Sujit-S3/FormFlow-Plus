@@ -32,3 +32,36 @@ test('contact rejects invalid or unparsed body, retains valid submission', async
   assert.equal(r.status,200);
   const body=await r.text(); assert.match(body,/ada@example.com/); assert.match(body,/Fictional test message/);
 });
+
+test('only educational root is indexable and sitemap is canonical', async () => {
+  const home = await fetch(url);
+  assert.equal(home.headers.get('x-robots-tag'), null);
+  const html = await home.text();
+  assert.match(html, /Express Form Coursework/);
+  assert.ok(html.includes('<link rel="canonical" href="https://formflow-plus.onrender.com/">'));
+  const robots = await fetch(url+'/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers.get('content-type'), /text\/plain/);
+  assert.ok((await robots.text()).includes('Sitemap: https://formflow-plus.onrender.com/sitemap.xml'));
+  const sitemap = await fetch(url+'/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type'), /application\/xml/);
+  const xml = await sitemap.text();
+  assert.ok(xml.includes('<loc>https://formflow-plus.onrender.com/</loc>'));
+  assert.equal((xml.match(/<loc>/g)||[]).length, 1);
+  assert.match((await fetch(url+'/?test=1')).headers.get('x-robots-tag'), /noindex/);
+  for (const data of [{name:'Fictional Example'}, {name:''}]) {
+    const response = await post('/greet',data);
+    assert.match(response.headers.get('x-robots-tag'), /noindex/);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  }
+});
+
+test('contact and submission responses are excluded from indexing', async () => {
+  assert.match((await fetch(url+'/contact')).headers.get('x-robots-tag'), /noindex/);
+  for (const data of [{name:'Fictional Example', email:'test@example.com', message:'Fictional test message'}, {}]) {
+    const response = await post('/contact',data);
+    assert.match(response.headers.get('x-robots-tag'), /noindex/);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  }
+});
