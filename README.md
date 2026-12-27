@@ -3,18 +3,20 @@
 A beginner-friendly Node.js / Express / EJS web application built incrementally
 across the Cognifyz internship levels.
 
-> **Canonical project folder:** `c:\Users\sssuj\Desktop\FormFlow Plus`
-
 ---
 
 ## Project Structure
 
 ```text
 FormFlow Plus/
-├── app.js                    # Express server, middleware, validators, and routes
-├── package.json              # Project metadata, start script, and dependencies
-├── README.md                 # This file
+├── .github/workflows/ci.yml  # Coursework CI checks
 ├── .gitignore
+├── app.js                    # Express server, middleware, validators, and routes
+├── package.json              # Project metadata, scripts, and dependencies
+├── package-lock.json         # Locked dependency versions
+├── README.md                 # This file
+├── test/
+│   └── http.test.cjs         # HTTP route and validation tests
 ├── levels/
 │   └── level-1-beginner.md  # Task 1 & Task 2 implementation notes
 ├── public/
@@ -31,7 +33,7 @@ FormFlow Plus/
 ## Setup and Running
 
 ```bash
-npm install
+npm ci
 npm start
 ```
 
@@ -121,3 +123,13 @@ Browser                         Express (app.js)              EJS templates
 
 Safe rendering: every user-provided value uses `<%= field %>` (HTML-escaped).
 Never `<%- field %>`.
+
+---
+
+## Tests
+
+Run the HTTP route and validation tests with:
+
+```bash
+npm test
+```
