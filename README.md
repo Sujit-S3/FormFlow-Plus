@@ -133,3 +133,13 @@ Run the HTTP route and validation tests with:
 ```bash
 npm test
 ```
+
+## Verified interface walkthrough
+
+Actual browser screenshots from an isolated local run of this educational Express/EJS contact form. Blank fields trigger validation, and a valid submission using fictional details displays a success screen. The sample data is temporarily stored in a capped in-memory array, not a database; no email is sent and data is discarded when the server restarts.
+
+![Contact form](docs/media/contact.jpg)
+
+![Required-field validation](docs/media/validation.jpg)
+
+![Fictional submission with temporary storage notice](docs/media/success.jpg)
