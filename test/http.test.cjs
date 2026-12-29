@@ -40,6 +40,7 @@ test('only educational root is indexable and sitemap is canonical', async () => 
   assert.match(html, /Express Form Coursework/);
   assert.ok(html.includes('<meta name="google-site-verification" content="SkQyAnEL6P8kU1DHpB4HxP-iAQvbvjJ3ussZPil-4OI" />'));
   assert.ok(html.includes('<link rel="canonical" href="https://formflow-plus.onrender.com/">'));
+  assert.ok(html.includes('href="https://surya-sujit-portfolio.vercel.app/">Sanapala Surya Sujit</a>'));
   const robots = await fetch(url+'/robots.txt');
   assert.equal(robots.status, 200);
   assert.match(robots.headers.get('content-type'), /text\/plain/);
